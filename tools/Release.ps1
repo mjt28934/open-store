@@ -47,13 +47,25 @@ $tag = "v$Version"
 
 Write-Host "Open Store release $tag" -ForegroundColor Cyan
 
+# Native tools write to stderr freely, and $ErrorActionPreference = 'Stop' would turn a
+# harmless non-zero exit (an as-yet-nonexistent repository) into a terminating error here.
+function Test-GhCommand {
+    param([string[]]$CommandArgs)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & gh @CommandArgs *> $null
+        return ($LASTEXITCODE -eq 0)
+    }
+    finally { $ErrorActionPreference = $previous }
+}
+
 # --- 1. sanity checks ----------------------------------------------------
 if ($Publish) {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) {
         throw 'The GitHub CLI is required to publish. Install it from https://cli.github.com, then run: gh auth login'
     }
-    & gh auth status 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    if (-not (Test-GhCommand @('auth', 'status'))) {
         throw 'The GitHub CLI is not signed in. Run: gh auth login'
     }
     if (-not (Test-Path (Join-Path $repoRoot '.git'))) {
@@ -118,8 +130,7 @@ Set-Content -Path $notesPath -Value $notes -Encoding UTF8
 # --- 4. repository / tag -------------------------------------------------
 if ($CreateRepo) {
     Write-Host "  ensuring repository $Repo exists..."
-    & gh repo view $Repo 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    if (-not (Test-GhCommand @('repo', 'view', $Repo))) {
         & gh repo create $Repo --public --description "Windows software marketplace for WinGet, Microsoft Store, GitHub, Scoop and Chocolatey" --source . --remote origin --push
         if ($LASTEXITCODE -ne 0) { throw 'Could not create the repository.' }
     }
