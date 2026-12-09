@@ -125,6 +125,17 @@ if ($CreateRepo) {
     }
 }
 
+if ($Publish -and (Test-Path (Join-Path $repoRoot '.git'))) {
+    # A repository created on github.com has no local remote yet; wire it up so the
+    # tag push below works without extra manual steps.
+    $remotes = & git remote
+    if ($remotes -notcontains 'origin') {
+        Write-Host "  adding remote origin -> https://github.com/$Repo.git"
+        & git remote add origin "https://github.com/$Repo.git"
+        if ($LASTEXITCODE -ne 0) { throw 'Could not add the origin remote.' }
+    }
+}
+
 if (Test-Path (Join-Path $repoRoot '.git')) {
     $existing = & git tag --list $tag
     if ($existing) {
@@ -150,9 +161,9 @@ if (-not $Publish) {
 }
 
 Write-Host '  creating GitHub release...'
-$args = @('release', 'create', $tag, $msiPath, '--repo', $Repo, '--title', "Open Store $Version", '--notes-file', $notesPath)
-if ($Prerelease) { $args += '--prerelease' }
-& gh @args
+$ghArgs = @('release', 'create', $tag, $msiPath, '--repo', $Repo, '--title', "Open Store $Version", '--notes-file', $notesPath)
+if ($Prerelease) { $ghArgs += '--prerelease' }
+& gh @ghArgs
 if ($LASTEXITCODE -ne 0) { throw 'gh release create failed.' }
 
 $url = & gh release view $tag --repo $Repo --json url --jq '.url'
