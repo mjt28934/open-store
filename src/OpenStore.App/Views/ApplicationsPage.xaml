@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OpenStore.App.Views.ApplicationsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:OpenStore.App.Controls"
+    xmlns:converters="using:OpenStore.App.Converters"
+    xmlns:models="using:OpenStore.Core.Models"
+    x:Name="PageRoot"
+    mc:Ignorable="d"
+    Background="{ThemeResource AppBackgroundBrush}">
+
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolVisibility" />
+    </Page.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Padding="32,24,32,16" ColumnSpacing="24" MaxWidth="1400" HorizontalAlignment="Stretch">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Spacing="4">
+                <TextBlock Text="All applications" Style="{StaticResource PageTitle}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind ViewModel.Summary, Mode=OneWay}" Style="{StaticResource SecondaryText}" />
+                    <ProgressRing Width="14" Height="14" IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
+                                  Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                  Foreground="{ThemeResource AppAccentBrush}" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <ComboBox ItemsSource="{x:Bind ViewModel.Sources}"
+                          SelectedItem="{x:Bind ViewModel.SelectedSource, Mode=TwoWay}"
+                          MinWidth="160" PlaceholderText="Source" />
+                <ComboBox ItemsSource="{x:Bind ViewModel.Categories}"
+                          SelectedItem="{x:Bind ViewModel.SelectedCategory, Mode=TwoWay}"
+                          MinWidth="160" PlaceholderText="Category" />
+                <Button Style="{StaticResource SecondaryButton}" Command="{x:Bind ViewModel.LoadFirstPageCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon FontFamily="{StaticResource IconFont}" Glyph="&#xE72C;" FontSize="12" />
+                        <TextBlock Text="Refresh" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled" Padding="32,0,32,32">
+                <ItemsControl ItemsSource="{x:Bind ViewModel.Packages}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="4" ItemWidth="304" ItemHeight="188" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="models:Package">
+                            <controls:PackageCard Margin="0,0,12,12" Package="{x:Bind}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" Width="360"
+                        Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource BoolVisibility}}">
+                <FontIcon FontFamily="{StaticResource IconFont}" Glyph="&#xE71D;" FontSize="30"
+                          Foreground="{ThemeResource TextTertiaryBrush}" HorizontalAlignment="Center" />
+                <TextBlock Text="Nothing to show yet" Style="{StaticResource SectionTitle}" HorizontalAlignment="Center" />
+                <TextBlock Text="Check that at least one source is enabled in Sources, then refresh."
+                           Style="{StaticResource SecondaryText}" TextAlignment="Center" />
+                <Button Content="Refresh" Style="{StaticResource SecondaryButton}" HorizontalAlignment="Center"
+                        Command="{x:Bind ViewModel.LoadFirstPageCommand}" />
+            </StackPanel>
+
+            <Button Content="Load more" Style="{StaticResource SecondaryButton}"
+                    HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18"
+                    Command="{x:Bind ViewModel.LoadMoreCommand}"
+                    Visibility="{x:Bind ViewModel.CanLoadMore, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+        </Grid>
+    </Grid>
+</Page>

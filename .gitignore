@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+artifacts/
+
+# Local MSIX packaging state
+*.appx
+*.appxupload
+*.msix
+*.msixupload
+*.pfx
+*.cer
+
+# IDE and OS noise
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+desktop.ini
+
+# Local logs
+*.log

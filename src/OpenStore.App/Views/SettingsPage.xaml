@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OpenStore.App.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:converters="using:OpenStore.App.Converters"
+    mc:Ignorable="d"
+    Background="{ThemeResource AppBackgroundBrush}">
+
+    <Page.Resources>
+        <converters:EmptyToCollapsedConverter x:Key="NotEmpty" />
+    </Page.Resources>
+
+    <!-- Width cap lives outside the ScrollViewer: centring inside it drifts after a resize. -->
+    <Grid MaxWidth="920" HorizontalAlignment="Stretch">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <StackPanel Padding="32,24,32,48" Spacing="26">
+
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Settings" Style="{StaticResource PageTitle}" />
+                    <TextBlock Text="Changes are saved as you make them." Style="{StaticResource SecondaryText}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" Style="{StaticResource CaptionText}"
+                           VerticalAlignment="Center"
+                           Visibility="{x:Bind ViewModel.StatusText, Mode=OneWay, Converter={StaticResource NotEmpty}}" />
+            </Grid>
+
+            <!-- Appearance -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Appearance" Style="{StaticResource SectionTitle}" />
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Theme" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Follow Windows, or lock the app to light or dark." Style="{StaticResource SettingsDescription}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" MinWidth="150" VerticalAlignment="Center"
+                                  ItemsSource="{x:Bind ViewModel.Themes}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedTheme, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Start with Windows" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Adds Open Store to your user startup entries. Windows may still block it in Settings."
+                                       Style="{StaticResource SettingsDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                      IsOn="{x:Bind ViewModel.StartWithWindows, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Downloads -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Downloads" Style="{StaticResource SectionTitle}" />
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel Spacing="10">
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Download folder" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Where direct downloads and cached installers are written."
+                                       Style="{StaticResource SettingsDescription}" />
+                        </StackPanel>
+                        <Grid ColumnSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Text="{x:Bind ViewModel.DownloadDirectory, Mode=OneWay}" IsReadOnly="True" />
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Browse"
+                                    Command="{x:Bind ViewModel.ChooseDownloadFolderCommand}" />
+                            <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Content="Reset"
+                                    Command="{x:Bind ViewModel.ResetDownloadFolderCommand}" />
+                        </Grid>
+                        <Button Content="Open folder" Style="{StaticResource LinkButton}" Padding="0"
+                                Command="{x:Bind ViewModel.OpenDownloadFolderCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Keep installer cache" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Keeps downloaded installers after they run, so a reinstall does not download again."
+                                       Style="{StaticResource SettingsDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                      IsOn="{x:Bind ViewModel.KeepInstallerCache, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Installation -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Installation" Style="{StaticResource SectionTitle}" />
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Prefer silent installs" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Uses the documented silent switches when the source publishes them. If an installer does not support them, its own window is shown."
+                                       Style="{StaticResource SettingsDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                      IsOn="{x:Bind ViewModel.PreferSilentInstall, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Request elevation when needed" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Shows the Windows administrator prompt only for installers that require it."
+                                       Style="{StaticResource SettingsDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                      IsOn="{x:Bind ViewModel.RequestElevation, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Security -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Verification" Style="{StaticResource SectionTitle}" />
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Verify checksums" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Compares the downloaded file with the SHA-256 published by the source. A mismatch stops the install."
+                                       Style="{StaticResource SettingsDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                      IsOn="{x:Bind ViewModel.VerifyChecksums, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Verify digital signatures" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Checks the Authenticode signature of downloaded executables and installers. Unsigned builds are clearly flagged; they are not silently trusted."
+                                       Style="{StaticResource SettingsDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                      IsOn="{x:Bind ViewModel.VerifySignatures, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <!-- Updates -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Updates" Style="{StaticResource SectionTitle}" />
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Check for updates automatically" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="Scans the installed software on startup and on the schedule below."
+                                       Style="{StaticResource SettingsDescription}" TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ToggleSwitch Grid.Column="1" VerticalAlignment="Center"
+                                      IsOn="{x:Bind ViewModel.AutoCheckForUpdates, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Frequency" Style="{StaticResource SettingsHeader}" />
+                            <TextBlock Text="How often the background check runs while Open Store is open."
+                                       Style="{StaticResource SettingsDescription}" />
+                        </StackPanel>
+                        <ComboBox Grid.Column="1" MinWidth="160" VerticalAlignment="Center"
+                                  ItemsSource="{x:Bind ViewModel.Frequencies}"
+                                  SelectedItem="{x:Bind ViewModel.SelectedFrequency, Mode=TwoWay}" />
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel Spacing="2">
+                        <TextBlock Text="Notifications" Style="{StaticResource SettingsHeader}" />
+                        <Grid Margin="0,8,0,0" RowSpacing="8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Text="Install completed" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" />
+                            <ToggleSwitch Grid.Column="1" IsOn="{x:Bind ViewModel.NotifyInstallCompleted, Mode=TwoWay}" />
+
+                            <TextBlock Grid.Row="1" Text="Install failed" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="0,8,0,0" />
+                            <ToggleSwitch Grid.Row="1" Grid.Column="1" IsOn="{x:Bind ViewModel.NotifyInstallFailed, Mode=TwoWay}" Margin="0,8,0,0" />
+
+                            <TextBlock Grid.Row="2" Text="Updates available" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="0,8,0,0" />
+                            <ToggleSwitch Grid.Row="2" Grid.Column="1" IsOn="{x:Bind ViewModel.NotifyUpdates, Mode=TwoWay}" Margin="0,8,0,0" />
+
+                            <TextBlock Grid.Row="3" Text="Download completed" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="0,8,0,0" />
+                            <ToggleSwitch Grid.Row="3" Grid.Column="1" IsOn="{x:Bind ViewModel.NotifyDownloadCompleted, Mode=TwoWay}" Margin="0,8,0,0" />
+
+                            <TextBlock Grid.Row="4" Text="Download failed" Style="{StaticResource SecondaryText}" VerticalAlignment="Center" Margin="0,8,0,0" />
+                            <ToggleSwitch Grid.Row="4" Grid.Column="1" IsOn="{x:Bind ViewModel.NotifyDownloadFailed, Mode=TwoWay}" Margin="0,8,0,0" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- Storage -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="Storage and data" Style="{StaticResource SectionTitle}" />
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Cached catalog" Style="{StaticResource SettingsHeader}" />
+                                <TextBlock Text="{x:Bind ViewModel.CatalogCountText, Mode=OneWay}" Style="{StaticResource SettingsDescription}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Clear catalog"
+                                    Command="{x:Bind ViewModel.ClearCatalogCacheCommand}" />
+                        </Grid>
+
+                        <Rectangle Style="{StaticResource SectionDivider}" Margin="0,2" />
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Icon cache" Style="{StaticResource SettingsHeader}" />
+                                <TextBlock Text="Icons are cached locally so the library loads quickly." Style="{StaticResource SettingsDescription}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Clear icons"
+                                    Command="{x:Bind ViewModel.ClearIconCacheCommand}" />
+                        </Grid>
+
+                        <Rectangle Style="{StaticResource SectionDivider}" Margin="0,2" />
+
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Space used" Style="{StaticResource SettingsHeader}" />
+                                <TextBlock Text="{x:Bind ViewModel.StorageText, Mode=OneWay}" Style="{StaticResource SettingsDescription}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Open data folder"
+                                    Command="{x:Bind ViewModel.OpenDataFolderCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- About -->
+            <StackPanel Spacing="8">
+                <TextBlock Text="About" Style="{StaticResource SectionTitle}" />
+
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel Spacing="10">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="Open Store" Style="{StaticResource SettingsHeader}" />
+                                <TextBlock Text="A single place to find, install, update and remove Windows software across WinGet, the Microsoft Store, GitHub, Chocolatey and Scoop."
+                                           Style="{StaticResource SettingsDescription}" TextWrapping="Wrap" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.VersionText, Mode=OneWay}"
+                                       Style="{StaticResource CaptionText}" VerticalAlignment="Top" />
+                        </Grid>
+
+                        <Rectangle Style="{StaticResource SectionDivider}" Margin="0,2" />
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Logs" Style="{StaticResource CardTitle}" FontSize="13" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind ViewModel.LogDirectory, Mode=OneWay}" Style="{StaticResource CaptionText}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="Open logs" Style="{StaticResource LinkButton}" Padding="0"
+                                        Command="{x:Bind ViewModel.OpenLogFolderCommand}" />
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Settings file" Style="{StaticResource CardTitle}" FontSize="13" />
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind ViewModel.SettingsFile, Mode=OneWay}" Style="{StaticResource CaptionText}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="Browse folder" Style="{StaticResource LinkButton}" Padding="0"
+                                        Command="{x:Bind ViewModel.OpenSettingsFileCommand}" />
+                            </Grid>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+    </Grid>
+</Page>

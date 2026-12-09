@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="OpenStore.App.Views.DetailsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:converters="using:OpenStore.App.Converters"
+    x:Name="PageRoot"
+    mc:Ignorable="d"
+    Background="{ThemeResource AppBackgroundBrush}">
+
+    <Page.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolVisibility" />
+        <converters:EmptyToCollapsedConverter x:Key="NotEmpty" />
+        <converters:ImageSourceConverter x:Key="ImageSource" />
+        <converters:InverseBoolToVisibilityConverter x:Key="BoolToCollapsed" />
+    </Page.Resources>
+
+    <!-- Width cap lives outside the ScrollViewer: centring inside it drifts after a resize. -->
+    <Grid MaxWidth="1100" HorizontalAlignment="Stretch">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalScrollMode="Disabled">
+        <Grid Padding="32,16,32,48" RowSpacing="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Back -->
+            <Button Style="{StaticResource LinkButton}"
+                    Command="{x:Bind ViewModel.GoBackCommand}"
+                    HorizontalAlignment="Left"
+                    Margin="0,0,0,4">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <FontIcon FontFamily="{StaticResource IconFont}" Glyph="&#xE72B;" FontSize="12" />
+                    <TextBlock Text="Back" />
+                </StackPanel>
+            </Button>
+
+            <!-- Header -->
+            <Grid Grid.Row="1" ColumnSpacing="20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Width="88" Height="88" VerticalAlignment="Top">
+                    <Border x:Name="MonogramTile" CornerRadius="14" />
+                    <TextBlock x:Name="Monogram"
+                               Style="{StaticResource MonogramText}"
+                               FontSize="28"
+                               Foreground="White" />
+                    <Image x:Name="IconImage"
+                           Stretch="UniformToFill"
+                           Visibility="Collapsed" />
+                </Grid>
+
+                <StackPanel Grid.Column="1" Spacing="6">
+                    <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource PageTitle}" TextWrapping="Wrap" />
+                    <TextBlock Text="{x:Bind ViewModel.Publisher, Mode=OneWay}" Style="{StaticResource SecondaryText}" FontSize="14" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+                        <Border Style="{StaticResource SourcePill}">
+                            <TextBlock Text="{x:Bind ViewModel.SourceText, Mode=OneWay}" Style="{StaticResource PillText}" />
+                        </Border>
+                        <TextBlock Text="{x:Bind ViewModel.VersionText, Mode=OneWay}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                        <TextBlock Text="·" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.Category, Mode=OneWay}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                        <TextBlock Text="·" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.ArchitectureText, Mode=OneWay}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                        <TextBlock Text="·" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                        <TextBlock Text="{x:Bind ViewModel.FormatText, Mode=OneWay}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Spacing="8" VerticalAlignment="Top" MinWidth="180">
+                    <Button Style="{StaticResource AccentButton}"
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ViewModel.InstallCommand}"
+                            Visibility="{x:Bind ViewModel.CanInstall, Mode=OneWay, Converter={StaticResource BoolVisibility}}">
+                        <TextBlock Text="{x:Bind ViewModel.InstallButtonText, Mode=OneWay}" />
+                    </Button>
+                    <Button Style="{StaticResource SecondaryButton}"
+                            HorizontalAlignment="Stretch"
+                            Content="Uninstall"
+                            Command="{x:Bind ViewModel.UninstallCommand}"
+                            Visibility="{x:Bind ViewModel.IsInstalled, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+                    <ProgressBar Value="{x:Bind ViewModel.Progress, Mode=OneWay}" Maximum="100"
+                                 Visibility="{x:Bind ViewModel.IsInstalling, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                                 Foreground="{ThemeResource AppAccentBrush}" Height="3" />
+                    <TextBlock Text="{x:Bind ViewModel.ActionStatus, Mode=OneWay}"
+                               Style="{StaticResource CaptionText}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Body -->
+            <Grid Grid.Row="2" ColumnSpacing="20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="300" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Spacing="20">
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="About this app" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Text="{x:Bind ViewModel.Description, Mode=OneWay}"
+                                   Style="{StaticResource BodyText}"
+                                   IsTextSelectionEnabled="True" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.HasReleaseNotes, Mode=OneWay, Converter={StaticResource BoolVisibility}}">
+                        <TextBlock Text="What's new" Style="{StaticResource SectionTitle}" />
+                        <Border Style="{StaticResource SurfaceCard}" Padding="16">
+                            <TextBlock Text="{x:Bind ViewModel.ReleaseNotes, Mode=OneWay}"
+                                       Style="{StaticResource SecondaryText}"
+                                       IsTextSelectionEnabled="True"
+                                       MaxHeight="260" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="Available versions" Style="{StaticResource SectionTitle}"
+                                   Visibility="{x:Bind ViewModel.HasVersions, Mode=OneWay, Converter={StaticResource BoolVisibility}}" />
+                        <ItemsControl ItemsSource="{x:Bind ViewModel.Versions}"
+                                      Visibility="{x:Bind ViewModel.HasVersions, Mode=OneWay, Converter={StaticResource BoolVisibility}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Style="{StaticResource SourcePill}">
+                                        <TextBlock Text="{x:Bind}" Style="{StaticResource PillText}" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="This source does not publish older versions."
+                                   Style="{StaticResource CaptionText}"
+                                   Visibility="{x:Bind ViewModel.HasVersions, Mode=OneWay, Converter={StaticResource BoolToCollapsed}}" />
+                    </StackPanel>
+
+                    <Border Style="{StaticResource SurfaceCard}" Padding="16">
+                        <StackPanel Spacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontFamily="{StaticResource IconFont}" Glyph="&#xE72E;" FontSize="14"
+                                          Foreground="{ThemeResource AppAccentBrush}" />
+                                <TextBlock Text="Security and verification" Style="{StaticResource CardTitle}" />
+                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.SecuritySummary, Mode=OneWay}" Style="{StaticResource SecondaryText}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Spacing="12">
+                    <Border Style="{StaticResource SurfaceCard}" Padding="16">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Details" Style="{StaticResource CardTitle}" />
+
+                            <Grid RowSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                </Grid.RowDefinitions>
+
+                                <TextBlock Text="Version" Style="{StaticResource CaptionText}" />
+                                <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.VersionText, Mode=OneWay}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Right" />
+
+                                <TextBlock Grid.Row="1" Text="Size" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.SizeText, Mode=OneWay}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Right" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="2" Text="License" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="2" Grid.Column="1" Text="{x:Bind ViewModel.LicenseText, Mode=OneWay}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Right" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="3" Text="Category" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="3" Grid.Column="1" Text="{x:Bind ViewModel.Category, Mode=OneWay}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Right" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="4" Text="Format" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="4" Grid.Column="1" Text="{x:Bind ViewModel.FormatText, Mode=OneWay}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Right" Margin="0,8,0,0" />
+
+                                <TextBlock Grid.Row="5" Text="Source" Style="{StaticResource CaptionText}" Margin="0,8,0,0" />
+                                <TextBlock Grid.Row="5" Grid.Column="1" Text="{x:Bind ViewModel.SourceText, Mode=OneWay}" Style="{StaticResource SecondaryText}" HorizontalAlignment="Right" Margin="0,8,0,0" />
+                            </Grid>
+
+                            <StackPanel Spacing="2" Margin="0,4,0,0">
+                                <TextBlock Text="Package id" Style="{StaticResource CaptionText}" />
+                                <Button Style="{StaticResource LinkButton}" Command="{x:Bind ViewModel.CopyIdCommand}" Padding="0">
+                                    <TextBlock Text="{x:Bind ViewModel.PackageIdText, Mode=OneWay}"
+                                               Style="{StaticResource CaptionText}"
+                                               IsTextSelectionEnabled="True"
+                                               TextTrimming="CharacterEllipsis" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SurfaceCard}" Padding="16"
+                            Visibility="{x:Bind ViewModel.HasLinks, Mode=OneWay, Converter={StaticResource BoolVisibility}}">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Links" Style="{StaticResource CardTitle}" Margin="0,0,0,4" />
+                            <Button Style="{StaticResource LinkButton}" Padding="0"
+                                    Command="{x:Bind ViewModel.OpenUrlCommand}"
+                                    CommandParameter="{x:Bind ViewModel.HomepageUrl, Mode=OneWay}"
+                                    Visibility="{x:Bind ViewModel.HomepageUrl, Mode=OneWay, Converter={StaticResource NotEmpty}}">
+                                <TextBlock Text="Project website" />
+                            </Button>
+                            <Button Style="{StaticResource LinkButton}" Padding="0"
+                                    Command="{x:Bind ViewModel.OpenUrlCommand}"
+                                    CommandParameter="{x:Bind ViewModel.RepositoryUrl, Mode=OneWay}"
+                                    Visibility="{x:Bind ViewModel.RepositoryUrl, Mode=OneWay, Converter={StaticResource NotEmpty}}">
+                                <TextBlock Text="Source repository" />
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+    </Grid>
+</Page>

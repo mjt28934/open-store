@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Open Store (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "Open Store (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

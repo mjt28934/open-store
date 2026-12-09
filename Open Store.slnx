@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OpenStore.Core/OpenStore.Core.csproj" />
+    <Project Path="src/OpenStore.App/OpenStore.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OpenStore.Core.Tests/OpenStore.Core.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/OpenStore.Diagnostics/OpenStore.Diagnostics.csproj" />
+  </Folder>
+</Solution>

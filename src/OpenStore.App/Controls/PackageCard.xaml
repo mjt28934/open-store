@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="OpenStore.App.Controls.PackageCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:converters="using:OpenStore.App.Converters"
+    mc:Ignorable="d">
+
+    <UserControl.Resources>
+        <converters:ImageSourceConverter x:Key="ImageSource" />
+        <converters:BoolToVisibilityConverter x:Key="BoolVisibility" />
+    </UserControl.Resources>
+
+    <Border x:Name="RootCard"
+            Background="{ThemeResource CardBrush}"
+            BorderBrush="{ThemeResource DividerBrush}"
+            BorderThickness="1"
+            CornerRadius="8"
+            Padding="16"
+            MinHeight="168"
+            PointerEntered="OnPointerEntered"
+            PointerExited="OnPointerExited"
+            Tapped="OnCardTapped">
+        <Grid RowSpacing="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header: icon + name + publisher -->
+            <Grid ColumnSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Grid Width="44" Height="44">
+                    <Border x:Name="MonogramTile" CornerRadius="8" />
+                    <TextBlock x:Name="Monogram"
+                               Style="{StaticResource MonogramText}"
+                               FontSize="15"
+                               Foreground="White" />
+                    <Image x:Name="IconImage"
+                           Width="44"
+                           Height="44"
+                           Stretch="UniformToFill"
+                           Visibility="Collapsed"
+                           Source="{x:Bind Package.IconPath, Mode=OneWay, Converter={StaticResource ImageSource}}" />
+                </Grid>
+
+                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{x:Bind Package.Name, Mode=OneWay}"
+                               Style="{StaticResource CardTitle}"
+                               MaxLines="1" />
+                    <TextBlock Text="{x:Bind Package.Publisher, Mode=OneWay}"
+                               Style="{StaticResource CaptionText}"
+                               MaxLines="1"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Description -->
+            <TextBlock Grid.Row="1"
+                       Text="{x:Bind Package.ShortDescription, Mode=OneWay}"
+                       Style="{StaticResource SecondaryText}"
+                       TextTrimming="CharacterEllipsis"
+                       MaxLines="2"
+                       VerticalAlignment="Top"
+                       Margin="0,2,0,0" />
+
+            <!-- Footer: source + version + install -->
+            <Grid Grid.Row="2" ColumnSpacing="8" Margin="0,4,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Border Style="{StaticResource SourcePill}">
+                        <TextBlock Text="{x:Bind Package.SourceLabel, Mode=OneWay}" Style="{StaticResource PillText}" />
+                    </Border>
+                    <TextBlock Text="{x:Bind Package.VersionDisplay, Mode=OneWay}"
+                               Visibility="{x:Bind Package.HasVersion, Mode=OneWay, Converter={StaticResource BoolVisibility}}"
+                               Style="{StaticResource CaptionText}"
+                               VerticalAlignment="Center"
+                               MaxLines="1"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+
+                <Grid Grid.Column="1" VerticalAlignment="Center">
+                    <Button x:Name="InstallButton"
+                            Style="{StaticResource AccentButton}"
+                            Click="OnInstallClick">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <FontIcon FontFamily="{StaticResource IconFont}" Glyph="&#xE896;" FontSize="12" />
+                            <TextBlock x:Name="InstallLabel" Text="Install" />
+                        </StackPanel>
+                    </Button>
+                    <ProgressRing x:Name="BusyRing"
+                                  Width="20"
+                                  Height="20"
+                                  IsActive="False"
+                                  Visibility="Collapsed"
+                                  Foreground="{ThemeResource AppAccentBrush}" />
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

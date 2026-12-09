@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Static installer authoring for Open Store.
+
+  The per-file component list is too large to maintain by hand, so
+  tools/New-Installer.ps1 generates installer/Generated.wxs from the published
+  output and builds both files into one MSI:
+
+    wix build installer/OpenStore.wxs installer/Generated.wxs ^
+      -ext WixToolset.UI.wixext -d Version=1.0.0 -d IconPath=... -o OpenStore.msi
+
+  The UpgradeCode must never change, or upgrades turn into side-by-side installs.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <Package Name="Open Store"
+           Manufacturer="Open Store"
+           Version="$(var.Version)"
+           UpgradeCode="EFCB158F-D18C-49A2-8B9B-5CEA6146F522"
+           Scope="perMachine"
+           Compressed="yes"
+           InstallerVersion="500">
+
+    <SummaryInformation Description="Open Store — a Windows software marketplace for WinGet, Microsoft Store, GitHub, Scoop and Chocolatey" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Open Store is already installed. Uninstall it first, or install a newer version." />
+
+    <!-- One embedded cabinet with maximum compression: a single 180 MB payload. -->
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="ARPHELPLINK" Value="$(var.ProjectUrl)" />
+    <Property Id="ARPCOMMENTS" Value="Software marketplace for WinGet, Microsoft Store, GitHub, Scoop and Chocolatey." />
+    <Property Id="ARPCONTACT" Value="Open Store" />
+
+    <!-- Per-user data (%LOCALAPPDATA%\Open Store) is intentionally left in place on uninstall. -->
+    <Property Id="MSIFASTINSTALL" Value="7" />
+
+    <Feature Id="MainFeature" Title="Open Store" Level="1">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="ApplicationShortcut" />
+    </Feature>
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <!-- Replace installer/License.rtf with your own terms before publishing publicly. -->
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.LicenseRtf)" />
+
+    <!--
+      ARPININSTALLLOCATION cannot be set from the Property table (its value is a property
+      reference), so it is written with the documented type 51 custom action. This is what
+      makes "Open file location" work in Apps & Features. Custom actions must be declared
+      inside Package; a Fragment is silently ignored.
+    -->
+    <CustomAction Id="SetArpInstallLocation" Property="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" />
+    <InstallExecuteSequence>
+      <Custom Action="SetArpInstallLocation" After="CostFinalize" Condition="NOT Installed" />
+    </InstallExecuteSequence>
+  </Package>
+
+  <Fragment>
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="ApplicationShortcut" Guid="8B2BF3C6-6E31-4E7C-9C51-2E0C2A9D6F14">
+        <Shortcut Id="StartMenuShortcut"
+                  Name="Open Store"
+                  Description="Browse and install software from WinGet, Microsoft Store, GitHub, Scoop and Chocolatey"
+                  Target="[INSTALLFOLDER]OpenStore.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <RemoveFolder Id="RemoveApplicationProgramsFolder" On="uninstall" />
+        <RegistryValue Root="HKLM" Key="Software\Open Store" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+        <!--
+          Windows Installer extracts the ARPPRODUCTICON but does not always publish it as
+          DisplayIcon, so Settings > Apps can fall back to a generic icon. Writing the icon
+          explicitly keeps the Add/Remove Programs entry branded.
+        -->
+        <RegistryValue Root="HKLM" Key="Software\Microsoft\Windows\CurrentVersion\Uninstall\[ProductCode]"
+                       Name="DisplayIcon" Type="string" Value="[INSTALLFOLDER]OpenStore.exe,0" />
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+
+</Wix>
